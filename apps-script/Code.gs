@@ -6,9 +6,10 @@
  */
 
 var SHEET_NAME = 'Processos';
+var DOCS_FOLDER_NAME = 'Processos Atribuídos - Documentos';
 var HEADERS = [
   'ID', 'Natureza', 'NumeroProcesso', 'Status', 'Distribuicao',
-  'Assunto', 'CriadoEm', 'AtualizadoEm'
+  'Assunto', 'DocLink', 'CriadoEm', 'AtualizadoEm'
 ];
 
 function getSheet_() {
@@ -60,6 +61,7 @@ function doPost(e) {
       var id = Utilities.getUuid();
       var now = new Date().toISOString();
       var record = body.record || {};
+      var docUrl = createDocForRecord_(record);
       sheet.appendRow([
         id,
         record.Natureza || '',
@@ -67,10 +69,11 @@ function doPost(e) {
         record.Status || '',
         record.Distribuicao || '',
         record.Assunto || '',
+        docUrl,
         now,
         now
       ]);
-      return jsonResponse_({ ok: true, id: id });
+      return jsonResponse_({ ok: true, id: id, docLink: docUrl });
     }
 
     if (action === 'update') {
@@ -85,7 +88,7 @@ function doPost(e) {
         updRecord.Distribuicao || '',
         updRecord.Assunto || ''
       ]]);
-      sheet.getRange(rowIndex, 8).setValue(new Date().toISOString());
+      sheet.getRange(rowIndex, 9).setValue(new Date().toISOString());
       return jsonResponse_({ ok: true });
     }
 
@@ -101,6 +104,42 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse_({ ok: false, error: err.message });
   }
+}
+
+function createDocForRecord_(record) {
+  try {
+    var titleParts = [];
+    if (record.NumeroProcesso) titleParts.push(record.NumeroProcesso);
+    if (record.Natureza) titleParts.push(record.Natureza);
+    var title = titleParts.length ? titleParts.join(' - ') : 'Processo sem número';
+
+    var doc = DocumentApp.create(title);
+    var body = doc.getBody();
+    body.appendParagraph(title).setHeading(DocumentApp.ParagraphHeading.TITLE);
+    body.appendParagraph('Natureza: ' + (record.Natureza || '-'));
+    body.appendParagraph('Nº Processo: ' + (record.NumeroProcesso || '-'));
+    body.appendParagraph('Status: ' + (record.Status || '-'));
+    body.appendParagraph('Distribuição: ' + (record.Distribuicao || '-'));
+    body.appendParagraph('Assunto: ' + (record.Assunto || '-'));
+    body.appendParagraph('');
+    body.appendHorizontalRule();
+    doc.saveAndClose();
+
+    var file = DriveApp.getFileById(doc.getId());
+    var folder = getOrCreateDocsFolder_();
+    folder.addFile(file);
+    DriveApp.getRootFolder().removeFile(file);
+
+    return doc.getUrl();
+  } catch (err) {
+    return '';
+  }
+}
+
+function getOrCreateDocsFolder_() {
+  var folders = DriveApp.getFoldersByName(DOCS_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(DOCS_FOLDER_NAME);
 }
 
 function findRowById_(sheet, id) {

@@ -51,6 +51,16 @@ Se a URL do Apps Script ainda não foi configurada, a página funciona normalmen
 
 Os campos "Data do retorno" e "Elaborar o voto" foram removidos da página. Se você já publicou uma implantação do `apps-script/Code.gs` anteriormente, copie o conteúdo atualizado do arquivo para o editor do Apps Script e publique uma **nova versão** da implantação (Implantar > Gerenciar implantações > editar > Nova versão) para manter a gravação de registros funcionando corretamente. As colunas antigas na planilha não são apagadas, só deixam de ser usadas.
 
+Isso também vale para o recurso de **documento vinculado automaticamente** (abaixo): se você configurou a planilha antes desse recurso existir, é necessário colar o `Code.gs` atual e publicar uma nova versão da implantação para que ele passe a funcionar.
+
+### Documento do Google Docs vinculado a cada processo
+
+Sempre que um processo é cadastrado com a planilha do Google Sheets conectada, o Apps Script cria automaticamente um **Google Doc** para esse processo (com Natureza, Nº Processo, Status, Distribuição e Assunto já preenchidos como ponto de partida) e guarda o link dele na planilha, na coluna `DocLink`. Os documentos ficam organizados numa pasta chamada **"Processos Atribuídos - Documentos"** no Google Drive da conta que publicou o Apps Script.
+
+Na página, a coluna **Documento** mostra um botão com ícone de arquivo que abre esse Google Doc em uma nova aba; quando não há documento vinculado (ex.: registros antigos, ou processos criados em modo local sem a planilha configurada), a coluna mostra um traço.
+
+**Importante:** essa criação automática só acontece quando a integração com o Apps Script está configurada — no modo local (sem planilha conectada), não é possível criar arquivos no Google Drive a partir do navegador, então a coluna Documento fica sempre vazia nesse modo. Ao importar um CSV com a planilha conectada, cada linha importada também gera um novo Google Doc (um por processo criado).
+
 ## Hospedando a página (opcional)
 
 Para acessar a página de qualquer lugar (não só do computador local), é possível publicar este repositório com o **GitHub Pages**:
@@ -68,3 +78,4 @@ Para acessar a página de qualquer lugar (não só do computador local), é poss
 - Exportação da lista filtrada em CSV.
 - Importação em massa via CSV (botão "Importar CSV" no topo): cadastra vários processos de uma vez, no mesmo formato gerado pela exportação (colunas Natureza;Nº Processo;Status;Distribuição;Assunto, separadas por `;`, datas em `dd/mm/aaaa`). Útil para trazer dados de uma planilha antiga sem digitar processo por processo.
 - Lista de assuntos pré-cadastrada, com opção de acrescentar novos assuntos pelo próprio formulário.
+- Criação automática de um Google Doc vinculado a cada processo novo (com a planilha conectada) — veja a seção "Documento do Google Docs vinculado a cada processo" acima.

@@ -371,10 +371,13 @@
     justify-content: center;
     cursor: pointer;
     color: var(--text);
+    text-decoration: none;
   }
   .icon-btn svg { width: 13px; height: 13px; }
   .icon-btn:hover { background: #dde9fb; }
   .icon-btn.danger:hover { background: var(--danger-bg); border-color: #f3b3b3; color: var(--danger-dark); }
+
+  .doc-empty { color: var(--text-muted); }
 
   .modal-overlay {
     display: none;
@@ -595,11 +598,12 @@
             <div class="th-label">Assunto</div>
             <input type="text" class="th-filter" id="filterAssunto" placeholder="Buscar...">
           </th>
+          <th class="col-actions"><div class="th-label" style="cursor:default">Documento</div></th>
           <th class="col-actions"><div class="th-label" style="cursor:default">Ações</div></th>
         </tr>
       </thead>
       <tbody id="tableBody">
-        <tr class="empty-row"><td colspan="6">Carregando...</td></tr>
+        <tr class="empty-row"><td colspan="7">Carregando...</td></tr>
       </tbody>
     </table>
   </div>
@@ -892,7 +896,8 @@
       numeroProcesso: row.NumeroProcesso || "",
       status: row.Status || "",
       distribuicao: row.Distribuicao || "",
-      assunto: row.Assunto || ""
+      assunto: row.Assunto || "",
+      docLink: row.DocLink || ""
     };
   }
 
@@ -919,6 +924,7 @@
     var url = getScriptUrl();
     if (!url) {
       record.id = uid();
+      record.docLink = "";
       var records = loadLocalCache();
       records.push(record);
       saveLocalCache(records);
@@ -928,6 +934,7 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.error || "Falha ao salvar");
         record.id = res.id;
+        record.docLink = res.docLink || "";
         return record;
       });
   }
@@ -977,7 +984,8 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>',
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a1.8 1.8 0 0 0 1.6 2.7h17.2a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0z"></path></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>'
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg>'
   };
 
   function renderSummary() {
@@ -1113,7 +1121,7 @@
     var body = $("tableBody");
 
     if (records.length === 0) {
-      body.innerHTML = '<tr class="empty-row"><td colspan="6">Nenhum processo cadastrado. Clique em "+ Novo processo" para começar.</td></tr>';
+      body.innerHTML = '<tr class="empty-row"><td colspan="7">Nenhum processo cadastrado. Clique em "+ Novo processo" para começar.</td></tr>';
       return;
     }
 
@@ -1121,6 +1129,9 @@
       var statusColor = STATUS_COLORS[r.status] || "#475569";
       var naturezaColor = NATUREZA_COLORS[r.natureza] || "#64748b";
       var naturezaDot = '<span class="type-dot" style="background:' + naturezaColor + '"></span>';
+      var docCell = r.docLink
+        ? '<a class="icon-btn" href="' + escapeHtml(r.docLink) + '" target="_blank" rel="noopener" title="Abrir documento">' + ICONS.doc + '</a>'
+        : '<span class="doc-empty" title="Nenhum documento vinculado">—</span>';
       return (
         '<tr>' +
         '<td>' + formatDate(r.distribuicao) + '</td>' +
@@ -1128,6 +1139,7 @@
         '<td>' + escapeHtml(r.numeroProcesso) + '</td>' +
         '<td><span class="type-text status-text" style="color:' + statusColor + '">' + escapeHtml(r.status) + '</span></td>' +
         '<td>' + escapeHtml(r.assunto) + '</td>' +
+        '<td style="text-align:center">' + docCell + '</td>' +
         '<td><div class="row-actions">' +
         '<button class="icon-btn" title="Editar" data-action="edit" data-id="' + escapeHtml(r.id) + '">' + ICONS.edit + '</button>' +
         '<button class="icon-btn danger" title="Excluir" data-action="delete" data-id="' + escapeHtml(r.id) + '">' + ICONS.trash + '</button>' +
@@ -1159,7 +1171,7 @@
   }
 
   function refresh() {
-    $("tableBody").innerHTML = '<tr class="empty-row"><td colspan="6">Carregando...</td></tr>';
+    $("tableBody").innerHTML = '<tr class="empty-row"><td colspan="7">Carregando...</td></tr>';
     apiList().then(function (records) {
       state.records = records;
       renderAll();
@@ -1223,13 +1235,16 @@
   }
 
   function collectFormRecord() {
+    var id = $("recordId").value || null;
+    var existing = id ? state.records.find(function (r) { return r.id === id; }) : null;
     return {
-      id: $("recordId").value || null,
+      id: id,
       natureza: $("fNatureza").value,
       numeroProcesso: $("fNumeroProcesso").value.trim(),
       status: $("fStatus").value,
       distribuicao: $("fDistribuicao").value,
-      assunto: $("fAssunto").value
+      assunto: $("fAssunto").value,
+      docLink: existing ? existing.docLink : ""
     };
   }
 
