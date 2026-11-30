@@ -4,32 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Processos Atribuídos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <style>
   :root {
-    --bg: #d3ecf6;
+    --bg: #f3f4f5;
+    --brand: #123b43;
+    --brand-tint: #e4eef0;
     --card: #ffffff;
-    --card-tint: #eef4fc;
-    --border: #d9e3f2;
-    --text: #101828;
-    --text-muted: #64748b;
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --accent: #2563eb;
-    --green: #16a34a;
-    --green-bg: #e2f5e8;
-    --danger: #dc2626;
-    --danger-bg: #fbe7e7;
-    --danger-dark: #b91c1c;
-    --success: #16a34a;
-    --radius: 14px;
-    --shadow: 0 1px 2px rgba(20, 30, 60, 0.05), 0 1px 1px rgba(20, 30, 60, 0.04);
+    --card-tint: #edf0f2;
+    --border: #d8dde1;
+    --border-strong: #c5ccd2;
+    --text: #1b2329;
+    --text-muted: #5a6672;
+    --text-head: #2f3a43;
+    --primary: #123b43;
+    --primary-dark: #0c2b31;
+    --accent: #123b43;
+    --green: #17613a;
+    --green-bg: #ddf1e3;
+    --danger: #b3261e;
+    --danger-bg: #fbe4e1;
+    --danger-dark: #8f1c15;
+    --success: #17613a;
+    --radius: 4px;
+    --shadow: none;
+    --font-sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   }
 
   * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-sans);
     background: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
@@ -40,9 +49,10 @@
   }
 
   header.topbar {
-    background: var(--bg);
-    color: var(--text);
-    padding: 22px 30px 6px;
+    background: var(--brand);
+    color: #fff;
+    padding: 0 20px;
+    min-height: 60px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -50,17 +60,23 @@
     gap: 12px;
   }
 
+  .brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand svg { width: 26px; height: 26px; color: #e9d9a6; flex-shrink: 0; }
+
   header.topbar h1 {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.2px;
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
   }
 
   header.topbar .subtitle {
-    margin: 2px 0 0;
-    font-size: 0.82rem;
-    color: var(--text-muted);
+    margin: 0;
+    font-size: 0.8rem;
+    color: #b9cdd1;
+    padding-left: 14px;
+    border-left: 1px solid #3c6169;
   }
 
   .topbar-actions {
@@ -70,47 +86,48 @@
   }
 
   .btn {
-    border: none;
-    border-radius: 999px;
-    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 9px 16px;
+    font-family: inherit;
     font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: filter 0.15s ease, transform 0.05s ease, background 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
   .btn:active { transform: translateY(1px); }
 
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { filter: brightness(1.25); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
 
   .btn-ghost {
-    background: var(--card-tint);
-    color: var(--text);
-    border: 1px solid var(--border);
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid #4f7680;
+    height: 34px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
     justify-content: center;
   }
-  .btn-ghost:hover { background: #dde9fb; }
-  .btn-ghost svg { width: 17px; height: 17px; }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+  .btn-ghost svg { width: 16px; height: 16px; }
 
-  .btn-secondary { background: var(--card-tint); color: var(--text); border: 1px solid var(--border); }
-  .btn-secondary:hover { background: #dde9fb; }
+  .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border-strong); }
+  .btn-secondary:hover { background: var(--card-tint); }
 
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-danger:hover { background: var(--danger-dark); }
 
-  .btn-small { padding: 7px 14px; font-size: 0.78rem; }
+  .btn-small { padding: 7px 14px; font-size: 0.8rem; height: 34px; }
 
   main {
     max-width: 100%;
     margin: 0 auto;
-    padding: 14px 30px 34px;
+    padding: 22px 20px 34px;
   }
 
   .status-banner {
@@ -130,132 +147,176 @@
 
   .summary-row {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-
-  .summary-card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px 18px;
-    min-width: 200px;
-    flex: 1;
-    box-shadow: var(--shadow);
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    margin-bottom: 22px;
   }
-  .summary-card .icon-tile {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--primary);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .summary-card .icon-tile svg { width: 18px; height: 18px; }
-  .summary-card .summary-body { flex: 1; min-width: 0; }
-  .summary-card .label { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 2px; }
-  .summary-card .num-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .summary-card .num { font-size: 1.4rem; font-weight: 700; color: var(--text); line-height: 1; }
 
-  .trend-pill {
-    display: inline-block;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    white-space: nowrap;
+  .summary-card {
+    flex: 1 1 220px;
+    padding: 16px 24px;
+    border-left: 1px solid #e3e7ea;
+    min-width: 0;
   }
-  .trend-pill.good { background: var(--green-bg); color: #15803d; }
-  .trend-pill.bad { background: var(--danger-bg); color: #b91c1c; }
-  .trend-pill.warn { background: #fef3c7; color: #92610a; }
-  .trend-pill.neutral { background: var(--card-tint); color: var(--text-muted); }
+  .summary-card:first-child { border-left: none; }
+  .summary-card .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .summary-card .label .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .summary-card .num {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .summary-card .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
   .toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    justify-content: flex-end;
-    margin-bottom: 10px;
+    justify-content: space-between;
+    margin-bottom: 12px;
   }
+  .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar .link-btn { margin-left: 4px; }
 
   .table-wrap {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
     overflow-x: auto;
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.79rem;
-    min-width: 1100px;
+    font-size: 0.82rem;
+    min-width: 1200px;
   }
 
   thead th {
     text-align: center;
     background: var(--card-tint);
-    color: var(--text-muted);
-    padding: 7px 10px;
-    border-bottom: 1px solid var(--border);
+    color: var(--text-head);
+    padding: 8px 6px;
+    border-bottom: 1px solid #b8c0c7;
     white-space: nowrap;
-    vertical-align: top;
+    vertical-align: middle;
     position: sticky;
     top: 0;
   }
 
+  .th-cell { display: flex; align-items: center; gap: 2px; }
+  .th-cell > .ms-filter, .th-cell > .th-search { flex: 1; min-width: 0; }
+
   .th-label {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    cursor: pointer;
+    letter-spacing: 0.04em;
+    cursor: default;
     user-select: none;
     display: inline-block;
-    padding: 2px 0 5px;
+    padding: 2px 0;
+    color: var(--text-head);
   }
-  .th-label:hover { color: var(--text); }
-  .th-label .sort-arrow { font-size: 0.65rem; margin-left: 4px; opacity: 0.6; }
+
+  .th-sort {
+    flex-shrink: 0;
+    width: 22px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: #7a8590;
+    font-size: 0.7rem;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .th-sort:hover { color: var(--text); background: #dfe4e8; }
+  .th-sort.active { color: var(--brand); font-weight: 700; }
 
   .th-filter {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    text-align: left;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 6px;
-    font-size: 0.74rem;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: normal;
+    height: 36px;
+    text-align: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     background: #fff;
-    color: var(--text);
+    color: var(--text-head);
   }
-  .th-filter:focus { outline: 2px solid #bcd2f5; border-color: var(--accent); }
-  th.col-actions { min-width: 74px; }
+  .th-filter:focus { outline: 2px solid #9bbcc3; outline-offset: 0; border-color: var(--brand); }
+
+  .th-search { position: relative; }
+  .th-search svg {
+    position: absolute;
+    left: 10px;
+    top: 11px;
+    width: 14px;
+    height: 14px;
+    color: var(--text-head);
+    pointer-events: none;
+  }
+  input.th-filter { padding-left: 28px; font-weight: 400; text-transform: none; letter-spacing: normal; color: var(--text); }
+  input.th-filter::placeholder {
+    color: var(--text-head);
+    opacity: 1;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  input.th-filter:not(:placeholder-shown) { background: var(--brand-tint); border-color: var(--brand); border-width: 1.5px; }
+
+  th.col-actions { min-width: 64px; }
+  th[data-sort="assunto"] { min-width: 230px; }
+  th[data-sort="distribuicao"] { min-width: 138px; }
+  th[data-sort="status"] { min-width: 180px; }
 
   .ms-filter { position: relative; }
 
   .ms-trigger {
-    font-family: inherit;
-    text-align: left;
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 4px;
+    justify-content: center;
+    gap: 6px;
   }
-  .ms-trigger::after { content: "\25BE"; font-size: 0.65rem; opacity: 0.6; flex-shrink: 0; }
-  .ms-trigger.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .ms-trigger::after { content: "\25BE"; font-size: 0.65rem; opacity: 0.7; flex-shrink: 0; }
+  .ms-trigger.active { background: var(--brand-tint); border: 1.5px solid var(--brand); color: var(--brand); }
+
+  .th-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    background: var(--brand);
+    color: #fff;
+    border-radius: 9px;
+  }
 
   .ms-panel {
     display: none;
@@ -264,9 +325,9 @@
     max-height: 240px;
     overflow-y: auto;
     background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(20, 30, 60, 0.14);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(20, 30, 60, 0.16);
     padding: 6px;
     z-index: 200;
   }
@@ -277,7 +338,7 @@
     align-items: center;
     gap: 7px;
     padding: 5px 6px;
-    border-radius: 6px;
+    border-radius: 3px;
     font-size: 0.78rem;
     font-weight: 400;
     text-transform: none;
@@ -308,8 +369,8 @@
   .date-filter-row input[type="date"] {
     flex: 1;
     min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
     padding: 5px 6px;
     font-size: 0.78rem;
     font-weight: 400;
@@ -320,14 +381,27 @@
   .date-panel .link-btn { padding: 2px 0 0; }
 
   tbody td {
-    padding: 7px 10px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--row-line, #e6eaed);
+    vertical-align: middle;
   }
 
-  tbody tr:nth-child(even) { background: #f4f8fd; }
-  tbody tr:hover { background: #e4edfb; }
+  /* A linha inteira recebe a cor do status (definida inline em cada <tr>). */
+  tbody tr { background: var(--row-bg, #fff); }
+  tbody tr:hover { filter: brightness(0.97); }
   tbody tr:last-child td { border-bottom: none; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding-top: 14px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 600; }
+  .legend-swatch { width: 14px; height: 14px; border: 1px solid; flex-shrink: 0; }
 
   .type-text {
     text-transform: uppercase;
@@ -351,22 +425,36 @@
     font: inherit;
     color: inherit;
     border: 1px solid transparent;
-    background: transparent;
-    border-radius: 6px;
-    padding: 2px 2px;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    background-size: 10px;
+    border-radius: 3px;
+    padding: 2px 14px 2px 4px;
     cursor: pointer;
     max-width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
   }
+  /* A seta de seleção só aparece ao passar o mouse, para não poluir a tabela. */
   .inline-select:hover,
-  .inline-select:focus { border-color: var(--border); background: #fff; outline: none; }
+  .inline-select:focus {
+    border-color: var(--border-strong);
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f3a43' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+    outline: none;
+  }
+
+  .nat-cell { display: flex; align-items: center; white-space: nowrap; }
+  td.col-num { white-space: nowrap; }
   .inline-select:disabled { opacity: 0.5; cursor: wait; }
   .inline-select option { color: var(--text); font-weight: 400; text-transform: none; }
   .inline-select.natureza-select { text-transform: uppercase; letter-spacing: 0.3px; }
   .inline-select.status-select {
     text-transform: uppercase;
-    letter-spacing: 0.3px;
-    font-weight: 600;
-    font-size: 0.77rem;
+    letter-spacing: 0.03em;
+    font-weight: 700;
+    font-size: 0.74rem;
   }
 
   .type-dot {
@@ -383,21 +471,23 @@
   .row-actions { display: flex; gap: 5px; white-space: nowrap; }
 
   .icon-btn {
-    border: 1px solid var(--border);
-    background: var(--card-tint);
-    border-radius: 7px;
-    width: 25px;
-    height: 25px;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 3px;
+    width: 30px;
+    height: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--text);
+    color: var(--text-head);
     text-decoration: none;
   }
-  .icon-btn svg { width: 13px; height: 13px; }
-  .icon-btn:hover { background: #dde9fb; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.75); border-color: var(--border-strong); }
+  .icon-btn.danger { color: #a02a1f; }
   .icon-btn.danger:hover { background: var(--danger-bg); border-color: #f3b3b3; color: var(--danger-dark); }
+  a.icon-btn.doc-btn { background: #fff; border-color: var(--border-strong); color: var(--brand); }
 
   .doc-empty { color: var(--text-muted); }
 
@@ -416,7 +506,7 @@
 
   .modal {
     background: #fff;
-    border-radius: 18px;
+    border-radius: 6px;
     width: 100%;
     max-width: 640px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.25);
@@ -461,15 +551,16 @@
   .field input[type="date"] {
     width: 100%;
     padding: 9px 10px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
     font-size: 0.88rem;
-    background: #f7fafd;
+    font-family: inherit;
+    background: #fff;
     color: var(--text);
   }
 
   .field select:focus,
-  .field input:focus { outline: 2px solid #bcd2f5; border-color: var(--accent); }
+  .field input:focus { outline: 2px solid #9bbcc3; border-color: var(--accent); }
 
   .assunto-add-row {
     display: flex;
@@ -490,9 +581,9 @@
     max-height: 230px;
     overflow-y: auto;
     background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    box-shadow: 0 8px 24px rgba(20, 30, 60, 0.14);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(20, 30, 60, 0.16);
     padding: 6px;
     z-index: 60;
   }
@@ -534,8 +625,8 @@
   }
 
   @media (max-width: 640px) {
-    header.topbar { padding: 16px 16px 4px; }
-    main { padding: 12px 16px 24px; }
+    header.topbar { padding: 12px 16px; }
+    main { padding: 16px 16px 24px; }
     .form-grid { grid-template-columns: 1fr; }
   }
 </style>
@@ -544,24 +635,15 @@
 
 <div class="app-shell">
 <header class="topbar">
-  <div>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M6 21h12M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"></path></svg>
     <h1>Processos Atribuídos</h1>
     <p class="subtitle" id="connectionSubtitle">Modo local — configure a integração com o Google Sheets</p>
   </div>
   <div class="topbar-actions">
-    <button class="btn btn-ghost" id="btnSettings" type="button" title="Configurar planilha">
+    <button class="btn btn-ghost" id="btnRefresh" type="button">↻ Atualizar</button>
+    <button class="btn btn-ghost" id="btnSettings" type="button" title="Configurar planilha" aria-label="Configurar planilha">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-    </button>
-    <button class="btn btn-ghost" id="btnImport" type="button" title="Importar CSV">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"></path><path d="m7 14 5-5 5 5"></path><path d="M4 3h16"></path></svg>
-    </button>
-    <input type="file" id="importFileInput" accept=".csv,text/csv" style="display:none">
-    <button class="btn btn-ghost" id="btnExport" type="button" title="Exportar CSV">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 21h16"></path></svg>
-    </button>
-    <button class="btn btn-primary" id="btnNew" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-      Novo processo
     </button>
   </div>
 </header>
@@ -572,9 +654,19 @@
   <div class="summary-row" id="summaryRow"></div>
 
   <div class="toolbar">
-    <button class="btn btn-secondary btn-small" id="btnBulkEdit" type="button">Editar em massa</button>
-    <button class="btn btn-secondary btn-small" id="btnClearFilters" type="button">Limpar filtros</button>
-    <button class="btn btn-secondary btn-small" id="btnRefresh" type="button">↻ Atualizar</button>
+    <div class="toolbar-left">
+      <button class="btn btn-secondary btn-small" id="btnBulkEdit" type="button">Editar em massa</button>
+      <button class="link-btn" id="btnClearFilters" type="button">Limpar filtros</button>
+    </div>
+    <div class="toolbar-right">
+      <input type="file" id="importFileInput" accept=".csv,text/csv" style="display:none">
+      <button class="btn btn-secondary btn-small" id="btnImport" type="button">Importar CSV</button>
+      <button class="btn btn-secondary btn-small" id="btnExport" type="button">Exportar CSV</button>
+      <button class="btn btn-primary btn-small" id="btnNew" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+        Novo processo
+      </button>
+    </div>
   </div>
 
   <div class="table-wrap">
@@ -582,49 +674,67 @@
       <thead>
         <tr>
           <th data-sort="distribuicao">
-            <div class="th-label">Distribuição</div>
-            <div class="ms-filter" id="msDistribuicao">
-              <button type="button" class="th-filter ms-trigger" id="msDistribuicaoTrigger">Todas</button>
-              <div class="ms-panel date-panel" id="msDistribuicaoPanel">
-                <div class="date-filter-row">
-                  <label for="filterDistDe">De</label>
-                  <input type="date" id="filterDistDe">
+            <div class="th-cell">
+              <div class="ms-filter" id="msDistribuicao">
+                <button type="button" class="th-filter ms-trigger" id="msDistribuicaoTrigger">Distribuição</button>
+                <div class="ms-panel date-panel" id="msDistribuicaoPanel">
+                  <div class="date-filter-row">
+                    <label for="filterDistDe">De</label>
+                    <input type="date" id="filterDistDe">
+                  </div>
+                  <div class="date-filter-row">
+                    <label for="filterDistAte">Até</label>
+                    <input type="date" id="filterDistAte">
+                  </div>
+                  <button type="button" class="link-btn" id="btnClearDistFilter">Limpar</button>
                 </div>
-                <div class="date-filter-row">
-                  <label for="filterDistAte">Até</label>
-                  <input type="date" id="filterDistAte">
-                </div>
-                <button type="button" class="link-btn" id="btnClearDistFilter">Limpar</button>
               </div>
+              <button type="button" class="th-sort" title="Ordenar por Distribuição" aria-label="Ordenar por Distribuição">↕</button>
             </div>
           </th>
           <th data-sort="natureza">
-            <div class="th-label">Natureza</div>
-            <div class="ms-filter" id="msNatureza">
-              <button type="button" class="th-filter ms-trigger" id="msNaturezaTrigger">Todas</button>
-              <div class="ms-panel" id="msNaturezaPanel"></div>
+            <div class="th-cell">
+              <div class="ms-filter" id="msNatureza">
+                <button type="button" class="th-filter ms-trigger" id="msNaturezaTrigger">Natureza</button>
+                <div class="ms-panel" id="msNaturezaPanel"></div>
+              </div>
+              <button type="button" class="th-sort" title="Ordenar por Natureza" aria-label="Ordenar por Natureza">↕</button>
             </div>
           </th>
           <th data-sort="numeroProcesso">
-            <div class="th-label">Nº Processo</div>
-            <input type="text" class="th-filter" id="filterNumero" placeholder="Buscar...">
+            <div class="th-cell">
+              <div class="th-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+                <input type="text" class="th-filter" id="filterNumero" placeholder="Nº Processo" aria-label="Buscar por Nº Processo">
+              </div>
+              <button type="button" class="th-sort" title="Ordenar por Nº Processo" aria-label="Ordenar por Nº Processo">↕</button>
+            </div>
           </th>
           <th data-sort="status">
-            <div class="th-label">Status</div>
-            <div class="ms-filter" id="msStatus">
-              <button type="button" class="th-filter ms-trigger" id="msStatusTrigger">Todos</button>
-              <div class="ms-panel" id="msStatusPanel"></div>
+            <div class="th-cell">
+              <div class="ms-filter" id="msStatus">
+                <button type="button" class="th-filter ms-trigger" id="msStatusTrigger">Status</button>
+                <div class="ms-panel" id="msStatusPanel"></div>
+              </div>
+              <button type="button" class="th-sort" title="Ordenar por Status" aria-label="Ordenar por Status">↕</button>
             </div>
           </th>
           <th data-sort="assunto">
-            <div class="th-label">Assunto</div>
-            <input type="text" class="th-filter" id="filterAssunto" placeholder="Buscar...">
+            <div class="th-cell">
+              <div class="th-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+                <input type="text" class="th-filter" id="filterAssunto" placeholder="Assunto" aria-label="Buscar por Assunto">
+              </div>
+              <button type="button" class="th-sort" title="Ordenar por Assunto" aria-label="Ordenar por Assunto">↕</button>
+            </div>
           </th>
           <th data-sort="orgaoJulgador">
-            <div class="th-label">Órgão julgador</div>
-            <div class="ms-filter" id="msOrgao">
-              <button type="button" class="th-filter ms-trigger" id="msOrgaoTrigger">Todos</button>
-              <div class="ms-panel" id="msOrgaoPanel"></div>
+            <div class="th-cell">
+              <div class="ms-filter" id="msOrgao">
+                <button type="button" class="th-filter ms-trigger" id="msOrgaoTrigger">Órgão julgador</button>
+                <div class="ms-panel" id="msOrgaoPanel"></div>
+              </div>
+              <button type="button" class="th-sort" title="Ordenar por Órgão julgador" aria-label="Ordenar por Órgão julgador">↕</button>
             </div>
           </th>
           <th class="col-actions"><div class="th-label" style="cursor:default">Documento</div></th>
@@ -636,6 +746,8 @@
       </tbody>
     </table>
   </div>
+
+  <div class="legend" id="statusLegend"></div>
 
   <footer class="page-footer">Processos Atribuídos &middot; dados salvos em planilha do Google via Apps Script</footer>
 </main>
@@ -817,12 +929,22 @@
     "Restabalecimento de benefício"
   ];
 
+  // Cor do texto do status (tons escuros, legíveis sobre o fundo da linha).
   var STATUS_COLORS = {
-    "A SER ELABORADO": "#dc2626",
-    "ENCAMINHADA PARA CORREÇÃO": "#eab308",
-    "PRONTA": "#16a34a",
-    "Pautado em branco": "#2563eb",
-    "Aguardando redistribuição": "#7c3aed"
+    "A SER ELABORADO": "#9b1c12",
+    "ENCAMINHADA PARA CORREÇÃO": "#6e4f00",
+    "PRONTA": "#17613a",
+    "Pautado em branco": "#1e4a82",
+    "Aguardando redistribuição": "#55338f"
+  };
+
+  // Cores da linha inteira: fundo, linha divisória e marca forte (faixa lateral / legenda).
+  var STATUS_ROW = {
+    "A SER ELABORADO": { bg: "#fdeeec", line: "#f3d2ce", mark: "#d93a2b" },
+    "ENCAMINHADA PARA CORREÇÃO": { bg: "#fef6dc", line: "#f4e4ae", mark: "#e0a400" },
+    "PRONTA": { bg: "#e9f6ee", line: "#c9e6d4", mark: "#2c9a5b" },
+    "Pautado em branco": { bg: "#e8f0fa", line: "#c8daf0", mark: "#3b7bc8" },
+    "Aguardando redistribuição": { bg: "#f0ebf8", line: "#d9ceec", mark: "#7c58c0" }
   };
 
   var NATUREZA_COLORS = {
@@ -1052,25 +1174,55 @@
     var aSerElaborado = counts["A SER ELABORADO"] || 0;
     var paraCorrigir = counts["ENCAMINHADA PARA CORREÇÃO"] || 0;
 
+    function pct(n) { return total ? Math.round((n * 100) / total) + "% do total" : "—"; }
+
+    // Distribuídos nos últimos 7 dias (datas guardadas como yyyy-mm-dd).
+    var limite = new Date();
+    limite.setDate(limite.getDate() - 7);
+    var limiteIso = limite.getFullYear() + "-" + String(limite.getMonth() + 1).padStart(2, "0") + "-" + String(limite.getDate()).padStart(2, "0");
+    var recentes = state.records.filter(function (r) { return (r.distribuicao || "").slice(0, 10) >= limiteIso; }).length;
+
+    // Distribuição mais antiga entre os "A SER ELABORADO".
+    var maisAntigo = "";
+    state.records.forEach(function (r) {
+      var d = (r.distribuicao || "").slice(0, 10);
+      if (r.status === "A SER ELABORADO" && d && (!maisAntigo || d < maisAntigo)) maisAntigo = d;
+    });
+
     var cards = [
-      { label: "Total de processos", num: total, icon: ICONS.folder, pill: null },
-      { label: "A ser elaborado", num: aSerElaborado, icon: ICONS.clock, pill: { text: aSerElaborado + " ativos", type: "neutral" }, iconBg: "#dc2626" },
-      { label: "Para correção", num: paraCorrigir, icon: ICONS.alert, pill: paraCorrigir > 0 ? { text: "atenção", type: "warn" } : { text: "em dia", type: "good" }, iconBg: "#eab308" },
-      { label: "Prontas", num: prontas, icon: ICONS.check, pill: { text: "concluído", type: "good" }, iconBg: "#16a34a" }
+      { label: "Total de processos", num: total, color: "", dot: "", hint: "+" + recentes + " distribuídos nos últimos 7 dias" },
+      { label: "A ser elaborado", num: aSerElaborado, color: STATUS_COLORS["A SER ELABORADO"], dot: STATUS_ROW["A SER ELABORADO"].mark,
+        hint: pct(aSerElaborado) + (maisAntigo ? " · mais antigo: " + formatDate(maisAntigo) : "") },
+      { label: "Para correção", num: paraCorrigir, color: STATUS_COLORS["ENCAMINHADA PARA CORREÇÃO"], dot: STATUS_ROW["ENCAMINHADA PARA CORREÇÃO"].mark,
+        hint: pct(paraCorrigir) + (paraCorrigir > 0 ? " · requer atenção" : " · em dia") },
+      { label: "Prontas", num: prontas, color: STATUS_COLORS["PRONTA"], dot: STATUS_ROW["PRONTA"].mark, hint: pct(prontas) }
     ];
 
     $("summaryRow").innerHTML = cards.map(function (c) {
-      var pillHtml = c.pill ? '<span class="trend-pill ' + c.pill.type + '">' + escapeHtml(c.pill.text) + '</span>' : "";
-      var iconStyle = c.iconBg ? ' style="background:' + c.iconBg + '"' : "";
+      var dotHtml = c.dot ? '<span class="dot" style="background:' + c.dot + '"></span>' : "";
+      var numStyle = c.color ? ' style="color:' + c.color + '"' : "";
       return (
         '<div class="summary-card">' +
-        '<div class="icon-tile"' + iconStyle + '>' + c.icon + '</div>' +
-        '<div class="summary-body">' +
-        '<div class="label">' + c.label + '</div>' +
-        '<div class="num-row"><span class="num">' + c.num + '</span>' + pillHtml + '</div>' +
-        '</div>' +
+        '<div class="label">' + dotHtml + escapeHtml(c.label) + '</div>' +
+        '<div class="num"' + numStyle + '>' + c.num + '</div>' +
+        '<div class="hint">' + escapeHtml(c.hint) + '</div>' +
         '</div>'
       );
+    }).join("");
+  }
+
+  function renderLegend() {
+    var short = {
+      "A SER ELABORADO": "A ser elaborado",
+      "ENCAMINHADA PARA CORREÇÃO": "Correção",
+      "PRONTA": "Pronta",
+      "Pautado em branco": "Pautado em branco",
+      "Aguardando redistribuição": "Aguardando redistribuição"
+    };
+    $("statusLegend").innerHTML = '<span>Cor da linha = status:</span>' + Object.keys(STATUS_ROW).map(function (s) {
+      var c = STATUS_ROW[s];
+      return '<span class="legend-item" style="color:' + STATUS_COLORS[s] + '">' +
+        '<span class="legend-swatch" style="background:' + c.bg + ';border-color:' + c.mark + '"></span>' + escapeHtml(short[s]) + '</span>';
     }).join("");
   }
 
@@ -1081,11 +1233,12 @@
     }).join("");
   }
 
-  function updateMsTrigger(triggerId, selected, allLabel) {
+  // O próprio cabeçalho é o filtro: mostra o título da coluna e, quando há
+  // seleção, um contador (o texto completo da seleção fica no tooltip).
+  function updateMsTrigger(triggerId, selected, title) {
     var trigger = $(triggerId);
-    if (selected.length === 0) trigger.textContent = allLabel;
-    else if (selected.length === 1) trigger.textContent = selected[0];
-    else trigger.textContent = selected.length + " selecionadas";
+    trigger.innerHTML = escapeHtml(title) + (selected.length ? '<span class="th-count">' + selected.length + '</span>' : "");
+    trigger.title = selected.length ? title + ": " + selected.join(", ") : "Filtrar por " + title;
     trigger.classList.toggle("active", selected.length > 0);
   }
 
@@ -1110,32 +1263,28 @@
   function populateFilterOptions() {
     var statuses = Object.keys(STATUS_COLORS);
     renderMultiSelectPanel("msStatusPanel", statuses, state.filterStatus);
-    updateMsTrigger("msStatusTrigger", state.filterStatus, "Todos");
+    updateMsTrigger("msStatusTrigger", state.filterStatus, "Status");
 
     var naturezas = Object.keys(NATUREZA_COLORS);
     renderMultiSelectPanel("msNaturezaPanel", naturezas, state.filterNatureza);
-    updateMsTrigger("msNaturezaTrigger", state.filterNatureza, "Todas");
+    updateMsTrigger("msNaturezaTrigger", state.filterNatureza, "Natureza");
 
     renderMultiSelectPanel("msOrgaoPanel", ORGAOS_JULGADORES, state.filterOrgao);
-    updateMsTrigger("msOrgaoTrigger", state.filterOrgao, "Todos");
+    updateMsTrigger("msOrgaoTrigger", state.filterOrgao, "Órgão julgador");
 
     updateDateRangeTrigger("msDistribuicaoTrigger", state.filterDistDe, state.filterDistAte);
   }
 
   function updateDateRangeTrigger(triggerId, de, ate) {
     var trigger = $(triggerId);
-    if (!de && !ate) {
-      trigger.textContent = "Todas";
-    } else if (de && ate && de === ate) {
-      trigger.textContent = formatDate(de);
-    } else if (de && ate) {
-      trigger.textContent = formatDate(de) + " - " + formatDate(ate);
-    } else if (de) {
-      trigger.textContent = "A partir de " + formatDate(de);
-    } else {
-      trigger.textContent = "Até " + formatDate(ate);
-    }
-    trigger.classList.toggle("active", !!(de || ate));
+    var desc = "";
+    if (de && ate && de === ate) desc = formatDate(de);
+    else if (de && ate) desc = formatDate(de) + " - " + formatDate(ate);
+    else if (de) desc = "A partir de " + formatDate(de);
+    else if (ate) desc = "Até " + formatDate(ate);
+    trigger.innerHTML = "Distribuição" + (desc ? '<span class="th-count">1</span>' : "");
+    trigger.title = desc ? "Distribuição: " + desc : "Filtrar por período de Distribuição";
+    trigger.classList.toggle("active", !!desc);
   }
 
   function escapeHtml(str) {
@@ -1203,14 +1352,15 @@
       var statusColor = STATUS_COLORS[r.status] || "#475569";
       var naturezaColor = NATUREZA_COLORS[r.natureza] || "#64748b";
       var naturezaDot = '<span class="type-dot" style="background:' + naturezaColor + '"></span>';
+      var rowColors = STATUS_ROW[r.status] || { bg: "#ffffff", line: "#e6eaed", mark: "#cbd2d8" };
       var docCell = r.docLink
-        ? '<a class="icon-btn" href="' + escapeHtml(r.docLink) + '" target="_blank" rel="noopener" title="Abrir documento">' + ICONS.doc + '</a>'
+        ? '<a class="icon-btn doc-btn" href="' + escapeHtml(r.docLink) + '" target="_blank" rel="noopener" title="Abrir documento">' + ICONS.doc + '</a>'
         : '<span class="doc-empty" title="Nenhum documento vinculado">—</span>';
       return (
-        '<tr>' +
-        '<td>' + formatDate(r.distribuicao) + '</td>' +
-        '<td>' + naturezaDot + inlineSelect(r, "natureza", Object.keys(NATUREZA_COLORS), "natureza-select") + '</td>' +
-        '<td>' + escapeHtml(r.numeroProcesso) + '</td>' +
+        '<tr style="--row-bg:' + rowColors.bg + ';--row-line:' + rowColors.line + '">' +
+        '<td style="box-shadow:inset 4px 0 0 ' + rowColors.mark + '">' + formatDate(r.distribuicao) + '</td>' +
+        '<td><div class="nat-cell">' + naturezaDot + inlineSelect(r, "natureza", Object.keys(NATUREZA_COLORS), "natureza-select") + '</div></td>' +
+        '<td class="col-num">' + escapeHtml(r.numeroProcesso) + '</td>' +
         '<td>' + inlineSelect(r, "status", Object.keys(STATUS_COLORS), "status-select", "color:" + statusColor) + '</td>' +
         '<td>' + escapeHtml(r.assunto) + '</td>' +
         '<td>' + inlineSelect(r, "orgaoJulgador", ORGAOS_JULGADORES, "orgao-select", "", "—") + '</td>' +
@@ -1225,20 +1375,17 @@
   }
 
   function updateSortArrows() {
-    document.querySelectorAll("thead th[data-sort] .th-label").forEach(function (label) {
-      var th = label.closest("th");
-      var field = th.getAttribute("data-sort");
-      var text = label.textContent.replace(/[▲▼]/g, "").trim();
-      if (field === state.sortField) {
-        label.textContent = text + (state.sortDir === "asc" ? " ▲" : " ▼");
-      } else {
-        label.textContent = text;
-      }
+    document.querySelectorAll("thead th[data-sort] .th-sort").forEach(function (sortBtn) {
+      var field = sortBtn.closest("th").getAttribute("data-sort");
+      var active = field === state.sortField;
+      sortBtn.textContent = active ? (state.sortDir === "asc" ? "▲" : "▼") : "↕";
+      sortBtn.classList.toggle("active", active);
     });
   }
 
   function renderAll() {
     renderSummary();
+    renderLegend();
     populateFilterOptions();
     renderTable();
     updateSortArrows();
@@ -1670,7 +1817,7 @@
       var idx = state.filterNatureza.indexOf(e.target.value);
       if (e.target.checked) { if (idx === -1) state.filterNatureza.push(e.target.value); }
       else if (idx !== -1) { state.filterNatureza.splice(idx, 1); }
-      updateMsTrigger("msNaturezaTrigger", state.filterNatureza, "Todas");
+      updateMsTrigger("msNaturezaTrigger", state.filterNatureza, "Natureza");
       renderTable();
     });
 
@@ -1680,7 +1827,7 @@
       var idx = state.filterStatus.indexOf(e.target.value);
       if (e.target.checked) { if (idx === -1) state.filterStatus.push(e.target.value); }
       else if (idx !== -1) { state.filterStatus.splice(idx, 1); }
-      updateMsTrigger("msStatusTrigger", state.filterStatus, "Todos");
+      updateMsTrigger("msStatusTrigger", state.filterStatus, "Status");
       renderTable();
     });
 
@@ -1694,15 +1841,15 @@
       var idx = state.filterOrgao.indexOf(e.target.value);
       if (e.target.checked) { if (idx === -1) state.filterOrgao.push(e.target.value); }
       else if (idx !== -1) { state.filterOrgao.splice(idx, 1); }
-      updateMsTrigger("msOrgaoTrigger", state.filterOrgao, "Todos");
+      updateMsTrigger("msOrgaoTrigger", state.filterOrgao, "Órgão julgador");
       renderTable();
     });
 
     document.addEventListener("click", closeAllMsPanels);
 
-    document.querySelectorAll("thead th[data-sort] .th-label").forEach(function (label) {
-      label.addEventListener("click", function () {
-        var field = label.closest("th").getAttribute("data-sort");
+    document.querySelectorAll("thead th[data-sort] .th-sort").forEach(function (sortBtn) {
+      sortBtn.addEventListener("click", function () {
+        var field = sortBtn.closest("th").getAttribute("data-sort");
         if (state.sortField === field) {
           state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
         } else {
