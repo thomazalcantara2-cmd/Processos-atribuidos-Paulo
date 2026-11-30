@@ -389,6 +389,8 @@
 
   /* A linha inteira recebe a cor do status (definida inline em cada <tr>). */
   tbody tr { background: var(--row-bg, #fff); }
+  tbody td { text-align: center; }
+  .nat-cell, .row-actions { justify-content: center; }
   tbody tr:hover { filter: brightness(0.97); }
   tbody tr:last-child td { border-bottom: none; }
 
@@ -631,33 +633,63 @@
     top: calc(100% + 4px);
     left: 0;
     right: 0;
-    max-height: 230px;
+    max-height: 260px;
     overflow-y: auto;
-    background: #fff;
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    box-shadow: 0 8px 24px rgba(20, 30, 60, 0.16);
+    background: #262626;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: none;
     padding: 6px;
     z-index: 60;
   }
   .combo-panel.show { display: block; }
 
   .combo-option {
-    padding: 7px 9px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    color: #fff;
     cursor: pointer;
   }
   .combo-option:hover,
-  .combo-option.active { background: var(--card-tint); }
-  .combo-option.selected { font-weight: 600; color: var(--accent); }
+  .combo-option.active { background: rgba(255, 255, 255, 0.09); }
+  .combo-option.selected { font-weight: 600; color: #fff; }
+  .combo-option.selected::after { content: "\2713"; flex: none; font-size: 0.95rem; }
 
   .combo-empty {
-    padding: 8px 9px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    color: #9a9a9a;
   }
+
+  /* Campo de seleção dos formulários (abre o mesmo menu Spring Dropdown). */
+  .field-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .field-pick:hover { border-color: #9aa5ae; }
+  .field-pick:focus-visible, .field-pick.sm-open { outline: 2px solid #9bbcc3; border-color: var(--accent); }
+  .field-pick .pick-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c, #b8c0c7); }
+  .field-pick.no-dot .pick-dot { display: none; }
+  .field-pick .pick-label { flex: 1; min-width: 0; }
+  .field-pick.placeholder .pick-label { color: var(--text-muted); }
+  .field-pick .pick-chev { flex: none; width: 14px; height: 14px; opacity: 0.7; transition: transform 0.25s ease; }
+  .field-pick.sm-open .pick-chev { transform: rotate(180deg); }
 
   .link-btn {
     background: none;
@@ -1484,6 +1516,65 @@
     return list;
   }
 
+  // Cor da bolinha de cada valor nos campos de seleção dos formulários.
+  function pickColorFor(selectId, value) {
+    if (!value) return "";
+    var field = selectId;
+    if (selectId === "fNatureza") field = "natureza";
+    else if (selectId === "fStatus") field = "status";
+    else if (selectId === "bulkNewValue") field = $("bulkField").value;
+    else return "";
+    if (field === "natureza") return NATUREZA_COLORS[value] || "";
+    if (field === "status") return (STATUS_ROW[value] || {}).mark || "";
+    return "";
+  }
+
+  // Mantém o rótulo dos botões em dia com o valor do <select> escondido.
+  function syncPicks() {
+    document.querySelectorAll("select.sp-select").forEach(function (sel) {
+      var btn = sel.nextElementSibling;
+      if (!btn || !btn.classList.contains("field-pick")) return;
+      var opt = sel.options[sel.selectedIndex];
+      var color = pickColorFor(sel.id, sel.value);
+      btn.querySelector(".pick-label").textContent = opt ? opt.textContent : "";
+      btn.classList.toggle("placeholder", !sel.value);
+      btn.classList.toggle("no-dot", !color);
+      btn.style.setProperty("--c", color || "#b8c0c7");
+    });
+  }
+
+  // Troca o <select> nativo por um botão que abre o menu animado. O <select>
+  // continua no DOM (escondido) e guarda o valor, então o resto do código não muda.
+  function enhanceSelect(sel) {
+    sel.classList.add("sp-select");
+    sel.style.display = "none";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "field-pick";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<i class="pick-dot"></i><span class="pick-label"></span>' + CHEVRON_SVG;
+    sel.parentNode.insertBefore(btn, sel.nextSibling);
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      closeMsPanelsOnly();
+      var options = Array.prototype.map.call(sel.options, function (o) {
+        return { value: o.value, label: o.textContent, color: pickColorFor(sel.id, o.value) || "#8f8f8f" };
+      });
+      SpringMenu.toggle({
+        anchor: btn,
+        multi: false,
+        options: options,
+        selected: [sel.value],
+        onPick: function (value) {
+          sel.value = value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          syncPicks();
+        }
+      });
+    });
+  }
+
   function bindFilterMenu(triggerId, field, stateKey, title) {
     $(triggerId).addEventListener("click", function (e) {
       e.stopPropagation();
@@ -1727,6 +1818,7 @@
     $("fOrgaoJulgador").value = record ? (record.orgaoJulgador || "") : "";
     $("newAssuntoRow").classList.add("hidden");
     $("fNewAssunto").value = "";
+    syncPicks();
     $("formModalOverlay").classList.add("show");
   }
 
@@ -1823,6 +1915,7 @@
     $("bulkNewValue").innerHTML = options.map(function (o) {
       return '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>';
     }).join("");
+    syncPicks();
   }
 
   function getBulkCandidates() {
@@ -1849,6 +1942,7 @@
     $("bulkOnlyEmpty").checked = false;
     $("bulkCurrentValue").disabled = false;
     populateBulkNewValueSelect();
+    syncPicks();
     updateBulkAffectedCount();
     $("bulkEditModalOverlay").classList.add("show");
   }
@@ -2207,6 +2301,8 @@
     ORGAOS_JULGADORES.map(function (o) {
       return '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>';
     }).join("");
+  ["fNatureza", "fStatus", "fOrgaoJulgador", "bulkField", "bulkNewValue"].forEach(function (id) { enhanceSelect($(id)); });
+  syncPicks();
   bindEvents();
   refresh();
 })();
