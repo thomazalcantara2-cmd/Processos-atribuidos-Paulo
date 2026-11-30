@@ -347,6 +347,28 @@
     white-space: nowrap;
   }
 
+  .inline-select {
+    font: inherit;
+    color: inherit;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    padding: 2px 2px;
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .inline-select:hover,
+  .inline-select:focus { border-color: var(--border); background: #fff; outline: none; }
+  .inline-select:disabled { opacity: 0.5; cursor: wait; }
+  .inline-select option { color: var(--text); font-weight: 400; text-transform: none; }
+  .inline-select.natureza-select { text-transform: uppercase; letter-spacing: 0.3px; }
+  .inline-select.status-select {
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+    font-size: 0.77rem;
+  }
+
   .type-dot {
     display: inline-block;
     width: 8px;
@@ -1150,6 +1172,21 @@
     return filtered;
   }
 
+  function inlineSelect(record, field, options, cssClass, style, emptyLabel) {
+    var current = record[field] || "";
+    var list = options.slice();
+    if (current && list.indexOf(current) === -1) list.unshift(current);
+    var html = '<select class="inline-select ' + cssClass + '" data-id="' + escapeHtml(record.id) +
+      '" data-field="' + field + '"' + (style ? ' style="' + style + '"' : '') + '>';
+    if (emptyLabel !== undefined) {
+      html += '<option value=""' + (current ? '' : ' selected') + '>' + emptyLabel + '</option>';
+    }
+    list.forEach(function (o) {
+      html += '<option value="' + escapeHtml(o) + '"' + (o === current ? ' selected' : '') + '>' + escapeHtml(o) + '</option>';
+    });
+    return html + '</select>';
+  }
+
   function renderTable() {
     var records = getFilteredSortedRecords();
     var body = $("tableBody");
@@ -1169,11 +1206,11 @@
       return (
         '<tr>' +
         '<td>' + formatDate(r.distribuicao) + '</td>' +
-        '<td><span class="type-text">' + naturezaDot + escapeHtml(r.natureza) + '</span></td>' +
+        '<td>' + naturezaDot + inlineSelect(r, "natureza", Object.keys(NATUREZA_COLORS), "natureza-select") + '</td>' +
         '<td>' + escapeHtml(r.numeroProcesso) + '</td>' +
-        '<td><span class="type-text status-text" style="color:' + statusColor + '">' + escapeHtml(r.status) + '</span></td>' +
+        '<td>' + inlineSelect(r, "status", Object.keys(STATUS_COLORS), "status-select", "color:" + statusColor) + '</td>' +
         '<td>' + escapeHtml(r.assunto) + '</td>' +
-        '<td>' + (escapeHtml(r.orgaoJulgador) || "—") + '</td>' +
+        '<td>' + inlineSelect(r, "orgaoJulgador", ORGAOS_JULGADORES, "orgao-select", "", "—") + '</td>' +
         '<td style="text-align:center">' + docCell + '</td>' +
         '<td><div class="row-actions">' +
         '<button class="icon-btn" title="Editar" data-action="edit" data-id="' + escapeHtml(r.id) + '">' + ICONS.edit + '</button>' +
@@ -1686,6 +1723,27 @@
           });
         }
       }
+    });
+
+    $("tableBody").addEventListener("change", function (e) {
+      var sel = e.target.closest("select.inline-select");
+      if (!sel) return;
+      var record = state.records.find(function (r) { return r.id === sel.getAttribute("data-id"); });
+      if (!record) return;
+      var field = sel.getAttribute("data-field");
+      var previous = record[field];
+      var updated = Object.assign({}, record);
+      updated[field] = sel.value;
+      sel.disabled = true;
+      updateRecord(updated).then(function () {
+        record[field] = sel.value;
+        renderSummary();
+        renderTable();
+      }).catch(function (err) {
+        alert("Erro ao atualizar: " + err.message);
+        sel.value = previous;
+        sel.disabled = false;
+      });
     });
 
     $("formModalClose").addEventListener("click", closeFormModal);
