@@ -458,7 +458,11 @@
     font-size: 0.74rem;
   }
 
-  .nat-cell { display: flex; align-items: center; white-space: nowrap; }
+  /* Bolinha fixa à esquerda da célula; só o texto fica centralizado. */
+  .nat-cell { position: relative; display: flex; align-items: center; justify-content: center; white-space: nowrap; padding-left: 14px; }
+  .nat-cell .type-dot { position: absolute; left: 2px; top: 50%; margin: -4px 0 0; }
+  tbody td:first-child { font-weight: 700; }
+  .inline-pick.orgao-select { font-weight: 700; }
   td.col-num { white-space: nowrap; }
 
   /* Menu "Spring Dropdown": superfície escura sem borda nem sombra, linhas que
