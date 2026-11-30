@@ -72,6 +72,9 @@
   }
 
   header.topbar .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 0;
     font-size: 0.8rem;
     color: #b9cdd1;
@@ -204,6 +207,7 @@
     border-collapse: collapse;
     font-size: 0.82rem;
     min-width: 1200px;
+    font-variant-numeric: tabular-nums;
   }
 
   thead th {
@@ -216,16 +220,16 @@
     vertical-align: middle;
     position: sticky;
     top: 0;
+    z-index: 5; /* o cabeçalho (e os painéis dele) ficam acima das bolinhas das linhas */
   }
 
   .th-cell { display: flex; align-items: center; gap: 2px; }
   .th-cell > .ms-filter, .th-cell > .th-search { flex: 1; min-width: 0; }
 
   .th-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     cursor: default;
     user-select: none;
     display: inline-block;
@@ -257,10 +261,9 @@
     border-radius: 3px;
     padding: 0 8px;
     font-family: inherit;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     background: #fff;
     color: var(--text-head);
   }
@@ -276,13 +279,12 @@
     color: var(--text-head);
     pointer-events: none;
   }
-  input.th-filter { padding-left: 28px; font-weight: 400; text-transform: none; letter-spacing: normal; color: var(--text); }
+  input.th-filter { padding-left: 28px; font-weight: 400; letter-spacing: normal; color: var(--text); }
   input.th-filter::placeholder {
     color: var(--text-head);
     opacity: 1;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
   input.th-filter:not(:placeholder-shown) { background: var(--brand-tint); border-color: var(--brand); border-width: 1.5px; }
 
@@ -718,6 +720,75 @@
     main { padding: 16px 16px 24px; }
     .form-grid { grid-template-columns: 1fr; }
   }
+
+  /* ---------- Refinamentos de acabamento ---------- */
+
+  /* Indicador de conexão: verde = planilha conectada, dourado = modo local. */
+  header.topbar .subtitle::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e9d9a6;
+    flex-shrink: 0;
+  }
+  header.topbar .subtitle[data-mode="online"]::before { background: #5ed08a; }
+
+  .result-count { font-size: 0.84rem; color: var(--text-muted); margin-left: 6px; }
+
+  /* Painel de datas no mesmo material dos menus. */
+  .ms-panel.date-panel {
+    background: #262626;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: none;
+    color: #fff;
+    padding: 14px;
+  }
+  .date-panel .date-filter-row label { color: #cfcfcf; }
+  .date-panel .date-filter-row input[type="date"] {
+    background: rgba(255, 255, 255, 0.09);
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    color-scheme: dark;
+    padding: 7px 8px;
+  }
+  .date-panel .link-btn { color: #fff; }
+
+  /* Janelas: fundo na cor da marca e título na fonte serifada. */
+  .modal-overlay { background: rgba(12, 43, 49, 0.58); }
+  .modal-header h2 { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; }
+
+  /* Foco visível por teclado. */
+  .btn:focus-visible, .th-sort:focus-visible, .icon-btn:focus-visible, .link-btn:focus-visible,
+  .modal-close:focus-visible, .th-filter:focus-visible {
+    outline: 2px solid #7fa9b2;
+    outline-offset: 2px;
+  }
+  .btn-ghost:focus-visible { outline-color: #e9d9a6; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* Painel de resumo em telas menores: duas colunas e, no celular, uma. */
+  @media (max-width: 900px) {
+    .summary-row { display: grid; grid-template-columns: 1fr 1fr; }
+    .summary-card { border-left: none; border-top: 1px solid #e3e7ea; }
+    .summary-card:nth-child(even) { border-left: 1px solid #e3e7ea; }
+    .summary-card:nth-child(-n+2) { border-top: none; }
+  }
+  @media (max-width: 640px) {
+    header.topbar .subtitle { padding-left: 0; border-left: none; }
+  }
+  @media (max-width: 520px) {
+    .summary-row { grid-template-columns: 1fr; }
+    .summary-card:nth-child(even) { border-left: none; }
+    .summary-card:nth-child(2) { border-top: 1px solid #e3e7ea; }
+    .summary-card .num { font-size: 2rem; }
+    .toolbar-right { width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -746,6 +817,7 @@
     <div class="toolbar-left">
       <button class="btn btn-secondary btn-small" id="btnBulkEdit" type="button">Editar em massa</button>
       <button class="link-btn" id="btnClearFilters" type="button">Limpar filtros</button>
+      <span class="result-count" id="resultCount" aria-live="polite"></span>
     </div>
     <div class="toolbar-right">
       <input type="file" id="importFileInput" accept=".csv,text/csv" style="display:none">
@@ -1120,6 +1192,7 @@
   function updateConnectionSubtitle() {
     var url = getScriptUrl();
     var sub = $("connectionSubtitle");
+    sub.setAttribute("data-mode", url ? "online" : "local");
     if (url) {
       sub.textContent = "Conectado à planilha do Google Sheets";
     } else {
@@ -1277,18 +1350,19 @@
 
     var cards = [
       { label: "Total de processos", num: total, color: "", dot: "", hint: "+" + recentes + " distribuídos nos últimos 7 dias" },
-      { label: "A ser elaborado", num: aSerElaborado, color: STATUS_COLORS["A SER ELABORADO"], dot: STATUS_ROW["A SER ELABORADO"].mark,
+      { label: "A ser elaborado", num: aSerElaborado, color: STATUS_COLORS["A SER ELABORADO"], dot: STATUS_ROW["A SER ELABORADO"].mark, tint: STATUS_ROW["A SER ELABORADO"].bg,
         hint: pct(aSerElaborado) + (maisAntigo ? " · mais antigo: " + formatDate(maisAntigo) : "") },
-      { label: "Para correção", num: paraCorrigir, color: STATUS_COLORS["ENCAMINHADA PARA CORREÇÃO"], dot: STATUS_ROW["ENCAMINHADA PARA CORREÇÃO"].mark,
+      { label: "Para correção", num: paraCorrigir, color: STATUS_COLORS["ENCAMINHADA PARA CORREÇÃO"], dot: STATUS_ROW["ENCAMINHADA PARA CORREÇÃO"].mark, tint: STATUS_ROW["ENCAMINHADA PARA CORREÇÃO"].bg,
         hint: pct(paraCorrigir) + (paraCorrigir > 0 ? " · requer atenção" : " · em dia") },
-      { label: "Prontas", num: prontas, color: STATUS_COLORS["PRONTA"], dot: STATUS_ROW["PRONTA"].mark, hint: pct(prontas) }
+      { label: "Prontas", num: prontas, color: STATUS_COLORS["PRONTA"], dot: STATUS_ROW["PRONTA"].mark, tint: STATUS_ROW["PRONTA"].bg, hint: pct(prontas) }
     ];
 
     $("summaryRow").innerHTML = cards.map(function (c) {
       var dotHtml = c.dot ? '<span class="dot" style="background:' + c.dot + '"></span>' : "";
       var numStyle = c.color ? ' style="color:' + c.color + '"' : "";
+      var tintStyle = c.tint ? ' style="background:' + c.tint + '"' : "";
       return (
-        '<div class="summary-card">' +
+        '<div class="summary-card"' + tintStyle + '>' +
         '<div class="label">' + dotHtml + escapeHtml(c.label) + '</div>' +
         '<div class="num"' + numStyle + '>' + c.num + '</div>' +
         '<div class="hint">' + escapeHtml(c.hint) + '</div>' +
@@ -1715,8 +1789,15 @@
     var records = getFilteredSortedRecords();
     var body = $("tableBody");
 
+    var total = state.records.length;
+    $("resultCount").textContent = total
+      ? "Exibindo " + records.length + " de " + total + (total === 1 ? " processo" : " processos")
+      : "";
+
     if (records.length === 0) {
-      body.innerHTML = '<tr class="empty-row"><td colspan="8">Nenhum processo cadastrado. Clique em "+ Novo processo" para começar.</td></tr>';
+      body.innerHTML = total === 0
+        ? '<tr class="empty-row"><td colspan="8">Nenhum processo cadastrado. Clique em "Novo processo" para começar.</td></tr>'
+        : '<tr class="empty-row"><td colspan="8">Nenhum processo com esses filtros. Use "Limpar filtros" para ver todos.</td></tr>';
       return;
     }
 
