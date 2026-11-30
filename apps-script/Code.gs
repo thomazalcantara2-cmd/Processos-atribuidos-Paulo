@@ -6,9 +6,10 @@
  */
 
 var SHEET_NAME = 'Processos';
+var DOCS_FOLDER_NAME = 'Processos Atribuídos - Documentos';
 var HEADERS = [
   'ID', 'Natureza', 'NumeroProcesso', 'Status', 'Distribuicao',
-  'Assunto', 'OrgaoJulgador', 'CriadoEm', 'AtualizadoEm'
+  'Assunto', 'DocLink', 'OrgaoJulgador', 'CriadoEm', 'AtualizadoEm'
 ];
 var EDITABLE_FIELDS = [
   'Natureza', 'NumeroProcesso', 'Status', 'Distribuicao', 'Assunto', 'OrgaoJulgador'
@@ -82,12 +83,13 @@ function doPost(e) {
       var id = Utilities.getUuid();
       var now = new Date().toISOString();
       var record = body.record || {};
-      var values = { ID: id, CriadoEm: now, AtualizadoEm: now };
+      var docUrl = createDocForRecord_(record);
+      var values = { ID: id, DocLink: docUrl, CriadoEm: now, AtualizadoEm: now };
       EDITABLE_FIELDS.forEach(function (f) { values[f] = record[f] || ''; });
       sheet.appendRow(headers.map(function (h) {
         return values[h] === undefined ? '' : values[h];
       }));
-      return jsonResponse_({ ok: true, id: id });
+      return jsonResponse_({ ok: true, id: id, docLink: docUrl });
     }
 
     if (action === 'update') {
@@ -113,6 +115,42 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse_({ ok: false, error: err.message });
   }
+}
+
+function createDocForRecord_(record) {
+  try {
+    var titleParts = [];
+    if (record.NumeroProcesso) titleParts.push(record.NumeroProcesso);
+    if (record.Natureza) titleParts.push(record.Natureza);
+    var title = titleParts.length ? titleParts.join(' - ') : 'Processo sem número';
+
+    var doc = DocumentApp.create(title);
+    var body = doc.getBody();
+    body.appendParagraph(title).setHeading(DocumentApp.ParagraphHeading.TITLE);
+    body.appendParagraph('Natureza: ' + (record.Natureza || '-'));
+    body.appendParagraph('Nº Processo: ' + (record.NumeroProcesso || '-'));
+    body.appendParagraph('Status: ' + (record.Status || '-'));
+    body.appendParagraph('Distribuição: ' + (record.Distribuicao || '-'));
+    body.appendParagraph('Assunto: ' + (record.Assunto || '-'));
+    body.appendParagraph('');
+    body.appendHorizontalRule();
+    doc.saveAndClose();
+
+    var file = DriveApp.getFileById(doc.getId());
+    var folder = getOrCreateDocsFolder_();
+    folder.addFile(file);
+    DriveApp.getRootFolder().removeFile(file);
+
+    return doc.getUrl();
+  } catch (err) {
+    return '';
+  }
+}
+
+function getOrCreateDocsFolder_() {
+  var folders = DriveApp.getFoldersByName(DOCS_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(DOCS_FOLDER_NAME);
 }
 
 function findRowById_(sheet, id) {
