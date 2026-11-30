@@ -762,6 +762,9 @@
         <div class="field full">
           <label for="bulkCurrentValue">Somente onde o valor atual for (opcional)</label>
           <input type="text" id="bulkCurrentValue" placeholder="Deixe em branco para aplicar a todos os filtrados">
+          <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-weight:400;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="bulkOnlyEmpty"> Somente os que estão sem valor preenchido nessa coluna
+          </label>
         </div>
         <div class="field full">
           <label for="bulkNewValue">Novo valor</label>
@@ -1402,6 +1405,9 @@
     var field = $("bulkField").value;
     var currentValue = $("bulkCurrentValue").value.trim();
     var base = getFilteredSortedRecords();
+    if ($("bulkOnlyEmpty").checked) {
+      return base.filter(function (r) { return !r[field]; });
+    }
     if (!currentValue) return base;
     return base.filter(function (r) { return (r[field] || "") === currentValue; });
   }
@@ -1416,6 +1422,8 @@
   function openBulkEditModal() {
     $("bulkField").value = "natureza";
     $("bulkCurrentValue").value = "";
+    $("bulkOnlyEmpty").checked = false;
+    $("bulkCurrentValue").disabled = false;
     populateBulkNewValueSelect();
     updateBulkAffectedCount();
     $("bulkEditModalOverlay").classList.add("show");
@@ -1803,6 +1811,10 @@
       updateBulkAffectedCount();
     });
     $("bulkCurrentValue").addEventListener("input", updateBulkAffectedCount);
+    $("bulkOnlyEmpty").addEventListener("change", function () {
+      $("bulkCurrentValue").disabled = this.checked;
+      updateBulkAffectedCount();
+    });
     $("bulkEditModalOverlay").addEventListener("click", function (e) {
       if (e.target === $("bulkEditModalOverlay")) closeBulkEditModal();
     });
