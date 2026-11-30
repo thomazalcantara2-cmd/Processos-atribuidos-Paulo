@@ -6,10 +6,12 @@
  */
 
 var SHEET_NAME = 'Processos';
-var DOCS_FOLDER_NAME = 'Processos Atribuídos - Documentos';
 var HEADERS = [
   'ID', 'Natureza', 'NumeroProcesso', 'Status', 'Distribuicao',
-  'Assunto', 'DocLink', 'CriadoEm', 'AtualizadoEm'
+  'Assunto', 'OrgaoJulgador', 'CriadoEm', 'AtualizadoEm'
+];
+var EDITABLE_FIELDS = [
+  'Natureza', 'NumeroProcesso', 'Status', 'Distribuicao', 'Assunto', 'OrgaoJulgador'
 ];
 
 function getSheet_() {
@@ -21,8 +23,26 @@ function getSheet_() {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
+  } else {
+    ensureHeaders_(sheet);
   }
   return sheet;
+}
+
+// Planilhas criadas por versões anteriores do script não têm todas as colunas
+// atuais; as que faltam são acrescentadas ao final do cabeçalho.
+function ensureHeaders_(sheet) {
+  var existing = getHeaders_(sheet);
+  HEADERS.forEach(function (h) {
+    if (existing.indexOf(h) === -1) {
+      existing.push(h);
+      sheet.getRange(1, existing.length).setValue(h);
+    }
+  });
+}
+
+function getHeaders_(sheet) {
+  return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
 }
 
 function doGet(e) {
@@ -32,7 +52,7 @@ function doGet(e) {
     if (lastRow < 2) {
       return jsonResponse_({ ok: true, data: [] });
     }
-    var values = sheet.getRange(1, 1, lastRow, HEADERS.length).getValues();
+    var values = sheet.getRange(1, 1, lastRow, sheet.getLastColumn()).getValues();
     var headers = values[0];
     var rows = values.slice(1).map(function (row) {
       var obj = {};
@@ -56,45 +76,34 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents);
     var action = body.action;
     var sheet = getSheet_();
+    var headers = getHeaders_(sheet);
 
     if (action === 'create') {
       var id = Utilities.getUuid();
       var now = new Date().toISOString();
       var record = body.record || {};
-      var docUrl = createDocForRecord_(record);
-      sheet.appendRow([
-        id,
-        record.Natureza || '',
-        record.NumeroProcesso || '',
-        record.Status || '',
-        record.Distribuicao || '',
-        record.Assunto || '',
-        docUrl,
-        now,
-        now
-      ]);
-      return jsonResponse_({ ok: true, id: id, docLink: docUrl });
+      var values = { ID: id, CriadoEm: now, AtualizadoEm: now };
+      EDITABLE_FIELDS.forEach(function (f) { values[f] = record[f] || ''; });
+      sheet.appendRow(headers.map(function (h) {
+        return values[h] === undefined ? '' : values[h];
+      }));
+      return jsonResponse_({ ok: true, id: id });
     }
 
     if (action === 'update') {
-      var updId = body.id;
       var updRecord = body.record || {};
-      var rowIndex = findRowById_(sheet, updId);
+      var rowIndex = findRowById_(sheet, body.id);
       if (rowIndex === -1) return jsonResponse_({ ok: false, error: 'Registro não encontrado' });
-      sheet.getRange(rowIndex, 2, 1, 5).setValues([[
-        updRecord.Natureza || '',
-        updRecord.NumeroProcesso || '',
-        updRecord.Status || '',
-        updRecord.Distribuicao || '',
-        updRecord.Assunto || ''
-      ]]);
-      sheet.getRange(rowIndex, 9).setValue(new Date().toISOString());
+      EDITABLE_FIELDS.forEach(function (f) {
+        sheet.getRange(rowIndex, headers.indexOf(f) + 1).setValue(updRecord[f] || '');
+      });
+      sheet.getRange(rowIndex, headers.indexOf('AtualizadoEm') + 1)
+        .setValue(new Date().toISOString());
       return jsonResponse_({ ok: true });
     }
 
     if (action === 'delete') {
-      var delId = body.id;
-      var delRowIndex = findRowById_(sheet, delId);
+      var delRowIndex = findRowById_(sheet, body.id);
       if (delRowIndex === -1) return jsonResponse_({ ok: false, error: 'Registro não encontrado' });
       sheet.deleteRow(delRowIndex);
       return jsonResponse_({ ok: true });
@@ -104,42 +113,6 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse_({ ok: false, error: err.message });
   }
-}
-
-function createDocForRecord_(record) {
-  try {
-    var titleParts = [];
-    if (record.NumeroProcesso) titleParts.push(record.NumeroProcesso);
-    if (record.Natureza) titleParts.push(record.Natureza);
-    var title = titleParts.length ? titleParts.join(' - ') : 'Processo sem número';
-
-    var doc = DocumentApp.create(title);
-    var body = doc.getBody();
-    body.appendParagraph(title).setHeading(DocumentApp.ParagraphHeading.TITLE);
-    body.appendParagraph('Natureza: ' + (record.Natureza || '-'));
-    body.appendParagraph('Nº Processo: ' + (record.NumeroProcesso || '-'));
-    body.appendParagraph('Status: ' + (record.Status || '-'));
-    body.appendParagraph('Distribuição: ' + (record.Distribuicao || '-'));
-    body.appendParagraph('Assunto: ' + (record.Assunto || '-'));
-    body.appendParagraph('');
-    body.appendHorizontalRule();
-    doc.saveAndClose();
-
-    var file = DriveApp.getFileById(doc.getId());
-    var folder = getOrCreateDocsFolder_();
-    folder.addFile(file);
-    DriveApp.getRootFolder().removeFile(file);
-
-    return doc.getUrl();
-  } catch (err) {
-    return '';
-  }
-}
-
-function getOrCreateDocsFolder_() {
-  var folders = DriveApp.getFoldersByName(DOCS_FOLDER_NAME);
-  if (folders.hasNext()) return folders.next();
-  return DriveApp.createFolder(DOCS_FOLDER_NAME);
 }
 
 function findRowById_(sheet, id) {

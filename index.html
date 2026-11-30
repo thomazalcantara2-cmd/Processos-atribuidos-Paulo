@@ -377,8 +377,6 @@
   .icon-btn:hover { background: #dde9fb; }
   .icon-btn.danger:hover { background: var(--danger-bg); border-color: #f3b3b3; color: var(--danger-dark); }
 
-  .doc-empty { color: var(--text-muted); }
-
   .modal-overlay {
     display: none;
     position: fixed;
@@ -598,7 +596,13 @@
             <div class="th-label">Assunto</div>
             <input type="text" class="th-filter" id="filterAssunto" placeholder="Buscar...">
           </th>
-          <th class="col-actions"><div class="th-label" style="cursor:default">Documento</div></th>
+          <th data-sort="orgaoJulgador">
+            <div class="th-label">Órgão julgador</div>
+            <div class="ms-filter" id="msOrgao">
+              <button type="button" class="th-filter ms-trigger" id="msOrgaoTrigger">Todos</button>
+              <div class="ms-panel" id="msOrgaoPanel"></div>
+            </div>
+          </th>
           <th class="col-actions"><div class="th-label" style="cursor:default">Ações</div></th>
         </tr>
       </thead>
@@ -634,6 +638,7 @@
               <option value="ApCiv- despacho">ApCiv- despacho</option>
               <option value="EDs em Ap">EDs em Ap</option>
               <option value="ApelRemNec">ApelRemNec</option>
+              <option value="Competência originária">Competência originária</option>
             </select>
           </div>
           <div class="field">
@@ -667,6 +672,10 @@
               <input type="text" id="fNewAssunto" placeholder="Digite o novo assunto...">
               <button type="button" class="btn btn-secondary btn-small" id="btnAddAssunto">Adicionar</button>
             </div>
+          </div>
+          <div class="field full">
+            <label for="fOrgaoJulgador">6 — Órgão julgador</label>
+            <select id="fOrgaoJulgador"></select>
           </div>
         </div>
       </form>
@@ -722,6 +731,7 @@
           <select id="bulkField">
             <option value="natureza">Natureza</option>
             <option value="status">Status</option>
+            <option value="orgaoJulgador">Órgão julgador</option>
           </select>
         </div>
         <div class="field full">
@@ -794,8 +804,17 @@
     "ApCiv": "#0d9488",
     "ApCiv- despacho": "#0891b2",
     "EDs em Ap": "#ca8a04",
-    "ApelRemNec": "#ea580c"
+    "ApelRemNec": "#ea580c",
+    "Competência originária": "#65a30d"
   };
+
+  var ORGAOS_JULGADORES = [
+    "6ª Turma",
+    "Pleno",
+    "Órgão Especial",
+    "Turma Estendida",
+    "8ª Turma (antiga)"
+  ];
 
   var state = {
     records: [],
@@ -804,6 +823,7 @@
     editingId: null,
     filterNatureza: [],
     filterStatus: [],
+    filterOrgao: [],
     filterDistDe: "",
     filterDistAte: ""
   };
@@ -901,7 +921,7 @@
       status: row.Status || "",
       distribuicao: row.Distribuicao || "",
       assunto: row.Assunto || "",
-      docLink: row.DocLink || ""
+      orgaoJulgador: row.OrgaoJulgador || ""
     };
   }
 
@@ -911,7 +931,8 @@
       NumeroProcesso: record.numeroProcesso,
       Status: record.status,
       Distribuicao: record.distribuicao,
-      Assunto: record.assunto
+      Assunto: record.assunto,
+      OrgaoJulgador: record.orgaoJulgador
     };
   }
 
@@ -928,7 +949,6 @@
     var url = getScriptUrl();
     if (!url) {
       record.id = uid();
-      record.docLink = "";
       var records = loadLocalCache();
       records.push(record);
       saveLocalCache(records);
@@ -938,7 +958,6 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.error || "Falha ao salvar");
         record.id = res.id;
-        record.docLink = res.docLink || "";
         return record;
       });
   }
@@ -988,8 +1007,7 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>',
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a1.8 1.8 0 0 0 1.6 2.7h17.2a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0z"></path></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>',
-    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg>'
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>'
   };
 
   function renderSummary() {
@@ -1066,6 +1084,9 @@
     renderMultiSelectPanel("msNaturezaPanel", naturezas, state.filterNatureza);
     updateMsTrigger("msNaturezaTrigger", state.filterNatureza, "Todas");
 
+    renderMultiSelectPanel("msOrgaoPanel", ORGAOS_JULGADORES, state.filterOrgao);
+    updateMsTrigger("msOrgaoTrigger", state.filterOrgao, "Todos");
+
     updateDateRangeTrigger("msDistribuicaoTrigger", state.filterDistDe, state.filterDistAte);
   }
 
@@ -1096,10 +1117,12 @@
     var assunto = $("filterAssunto").value.trim().toLowerCase();
     var natureza = state.filterNatureza;
     var status = state.filterStatus;
+    var orgao = state.filterOrgao;
 
     var filtered = state.records.filter(function (r) {
       if (natureza.length && natureza.indexOf(r.natureza) === -1) return false;
       if (status.length && status.indexOf(r.status) === -1) return false;
+      if (orgao.length && orgao.indexOf(r.orgaoJulgador) === -1) return false;
       if (numero && (r.numeroProcesso || "").toLowerCase().indexOf(numero) === -1) return false;
       if (assunto && (r.assunto || "").toLowerCase().indexOf(assunto) === -1) return false;
       if (state.filterDistDe && (r.distribuicao || "") < state.filterDistDe) return false;
@@ -1133,9 +1156,6 @@
       var statusColor = STATUS_COLORS[r.status] || "#475569";
       var naturezaColor = NATUREZA_COLORS[r.natureza] || "#64748b";
       var naturezaDot = '<span class="type-dot" style="background:' + naturezaColor + '"></span>';
-      var docCell = r.docLink
-        ? '<a class="icon-btn" href="' + escapeHtml(r.docLink) + '" target="_blank" rel="noopener" title="Abrir documento">' + ICONS.doc + '</a>'
-        : '<span class="doc-empty" title="Nenhum documento vinculado">—</span>';
       return (
         '<tr>' +
         '<td>' + formatDate(r.distribuicao) + '</td>' +
@@ -1143,7 +1163,7 @@
         '<td>' + escapeHtml(r.numeroProcesso) + '</td>' +
         '<td><span class="type-text status-text" style="color:' + statusColor + '">' + escapeHtml(r.status) + '</span></td>' +
         '<td>' + escapeHtml(r.assunto) + '</td>' +
-        '<td style="text-align:center">' + docCell + '</td>' +
+        '<td>' + (escapeHtml(r.orgaoJulgador) || "—") + '</td>' +
         '<td><div class="row-actions">' +
         '<button class="icon-btn" title="Editar" data-action="edit" data-id="' + escapeHtml(r.id) + '">' + ICONS.edit + '</button>' +
         '<button class="icon-btn danger" title="Excluir" data-action="delete" data-id="' + escapeHtml(r.id) + '">' + ICONS.trash + '</button>' +
@@ -1229,6 +1249,7 @@
     $("fStatus").value = record ? record.status : "";
     $("fDistribuicao").value = record ? (record.distribuicao || "").slice(0, 10) : "";
     populateAssuntoCombo(record ? record.assunto : "");
+    $("fOrgaoJulgador").value = record ? (record.orgaoJulgador || "") : "";
     $("newAssuntoRow").classList.add("hidden");
     $("fNewAssunto").value = "";
     $("formModalOverlay").classList.add("show");
@@ -1239,16 +1260,14 @@
   }
 
   function collectFormRecord() {
-    var id = $("recordId").value || null;
-    var existing = id ? state.records.find(function (r) { return r.id === id; }) : null;
     return {
-      id: id,
+      id: $("recordId").value || null,
       natureza: $("fNatureza").value,
       numeroProcesso: $("fNumeroProcesso").value.trim(),
       status: $("fStatus").value,
       distribuicao: $("fDistribuicao").value,
       assunto: $("fAssunto").value,
-      docLink: existing ? existing.docLink : ""
+      orgaoJulgador: $("fOrgaoJulgador").value
     };
   }
 
@@ -1316,7 +1335,9 @@
   // ---------- Edição em massa ----------
 
   function getFieldOptionsFor(field) {
-    return field === "status" ? Object.keys(STATUS_COLORS) : Object.keys(NATUREZA_COLORS);
+    if (field === "status") return Object.keys(STATUS_COLORS);
+    if (field === "orgaoJulgador") return ORGAOS_JULGADORES;
+    return Object.keys(NATUREZA_COLORS);
   }
 
   function populateBulkNewValueSelect() {
@@ -1361,7 +1382,7 @@
       alert("Nenhum processo corresponde a esses critérios.");
       return;
     }
-    var fieldLabel = field === "status" ? "Status" : "Natureza";
+    var fieldLabel = { status: "Status", orgaoJulgador: "Órgão julgador" }[field] || "Natureza";
     var confirmed = confirm(
       "Alterar " + fieldLabel + " de " + candidates.length + ' processo(s) para "' + newValue + '"? ' +
       "Essa ação não pode ser desfeita automaticamente."
@@ -1395,12 +1416,12 @@
 
   function exportCsv() {
     var records = getFilteredSortedRecords();
-    var headers = ["Natureza", "Nº Processo", "Status", "Distribuição", "Assunto"];
+    var headers = ["Natureza", "Nº Processo", "Status", "Distribuição", "Assunto", "Órgão julgador"];
     var lines = [headers.join(";")];
     records.forEach(function (r) {
       lines.push([
         r.natureza, r.numeroProcesso, r.status,
-        formatDate(r.distribuicao), r.assunto
+        formatDate(r.distribuicao), r.assunto, r.orgaoJulgador
       ].map(function (v) {
         var s = String(v || "").replace(/"/g, '""');
         return '"' + s + '"';
@@ -1472,7 +1493,8 @@
         numeroProcesso: (row[1] || "").trim(),
         status: (row[2] || "").trim(),
         distribuicao: parseBrDate(row[3]),
-        assunto: (row[4] || "").trim()
+        assunto: (row[4] || "").trim(),
+        orgaoJulgador: (row[5] || "").trim()
       };
       if (!record.numeroProcesso) {
         skippedLines.push(i + 2);
@@ -1537,6 +1559,7 @@
       $("filterDistAte").value = "";
       state.filterNatureza = [];
       state.filterStatus = [];
+      state.filterOrgao = [];
       state.filterDistDe = "";
       state.filterDistAte = "";
       populateFilterOptions();
@@ -1599,6 +1622,20 @@
       if (e.target.checked) { if (idx === -1) state.filterStatus.push(e.target.value); }
       else if (idx !== -1) { state.filterStatus.splice(idx, 1); }
       updateMsTrigger("msStatusTrigger", state.filterStatus, "Todos");
+      renderTable();
+    });
+
+    $("msOrgaoTrigger").addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggleMsPanel("msOrgaoPanel", e.currentTarget);
+    });
+    $("msOrgaoPanel").addEventListener("click", function (e) { e.stopPropagation(); });
+    $("msOrgaoPanel").addEventListener("change", function (e) {
+      if (e.target.type !== "checkbox") return;
+      var idx = state.filterOrgao.indexOf(e.target.value);
+      if (e.target.checked) { if (idx === -1) state.filterOrgao.push(e.target.value); }
+      else if (idx !== -1) { state.filterOrgao.splice(idx, 1); }
+      updateMsTrigger("msOrgaoTrigger", state.filterOrgao, "Todos");
       renderTable();
     });
 
@@ -1701,6 +1738,10 @@
 
   // ---------- Init ----------
 
+  $("fOrgaoJulgador").innerHTML = '<option value="">Selecione...</option>' +
+    ORGAOS_JULGADORES.map(function (o) {
+      return '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>';
+    }).join("");
   bindEvents();
   refresh();
 })();
