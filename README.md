@@ -2,7 +2,7 @@
 
 Página em formato de tabela para controle de processos, com os campos:
 
-1. **Natureza** (AI- Liminar, AI- Voto, RemNecCiv, ApCiv, ApCiv- despacho, EDs em Ap, ApelRemNec, Competência originária)
+1. **Natureza** (AI- Liminar, AI- Voto, AI- Despacho, RemNecCiv, ApCiv, ApCiv- despacho, EDs em Ap, ApelRemNec, Competência originária)
 2. **Nº Processo**
 3. **Status** (A SER ELABORADO / ENCAMINHADA PARA CORREÇÃO / PRONTA / Pautado em branco / Aguardando redistribuição)
 4. **Distribuição** (data)
