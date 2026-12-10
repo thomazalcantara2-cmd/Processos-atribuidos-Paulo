@@ -949,7 +949,7 @@
               <option>ENCAMINHADA PARA CORREÇÃO</option>
               <option>PRONTA</option>
               <option>Pautado em branco</option>
-              <option>Aguardando redistribuição</option>
+              <option>Redistribuído</option>
             </select>
           </div>
           <div class="field full">
@@ -1094,7 +1094,7 @@
     "ENCAMINHADA PARA CORREÇÃO": "#6e4f00",
     "PRONTA": "#17613a",
     "Pautado em branco": "#1e4a82",
-    "Aguardando redistribuição": "#55338f"
+    "Redistribuído": "#55338f"
   };
 
   // Cores da linha inteira: fundo, linha divisória e marca forte (faixa lateral / legenda).
@@ -1103,8 +1103,13 @@
     "ENCAMINHADA PARA CORREÇÃO": { bg: "#fef6dc", line: "#f4e4ae", mark: "#e0a400" },
     "PRONTA": { bg: "#e9f6ee", line: "#c9e6d4", mark: "#2c9a5b" },
     "Pautado em branco": { bg: "#e8f0fa", line: "#c8daf0", mark: "#3b7bc8" },
-    "Aguardando redistribuição": { bg: "#f0ebf8", line: "#d9ceec", mark: "#7c58c0" }
+    "Redistribuído": { bg: "#f0ebf8", line: "#d9ceec", mark: "#7c58c0" }
   };
+
+  // O status "Aguardando redistribuição" foi renomeado; registros antigos
+  // (planilha, cache do navegador, CSV) passam a aparecer com o nome novo.
+  var LEGACY_STATUS = { "Aguardando redistribuição": "Redistribuído" };
+  function normalizeStatus(v) { return LEGACY_STATUS[v] || v; }
 
   var NATUREZA_COLORS = {
     "AI- Liminar": "#2563eb",
@@ -1171,7 +1176,10 @@
 
   function loadLocalCache() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(function (r) {
+        r.status = normalizeStatus(r.status);
+        return r;
+      });
     } catch (e) { return []; }
   }
 
@@ -1229,7 +1237,7 @@
       id: row.ID,
       natureza: row.Natureza || "",
       numeroProcesso: row.NumeroProcesso || "",
-      status: row.Status || "",
+      status: normalizeStatus(row.Status || ""),
       distribuicao: row.Distribuicao || "",
       assunto: row.Assunto || "",
       orgaoJulgador: row.OrgaoJulgador || "",
@@ -1379,7 +1387,7 @@
       "ENCAMINHADA PARA CORREÇÃO": "Correção",
       "PRONTA": "Pronta",
       "Pautado em branco": "Pautado em branco",
-      "Aguardando redistribuição": "Aguardando redistribuição"
+      "Redistribuído": "Redistribuído"
     };
     $("statusLegend").innerHTML = '<span>Cor da linha = status:</span>' + Object.keys(STATUS_ROW).map(function (s) {
       var c = STATUS_ROW[s];
@@ -2155,7 +2163,7 @@
         id: null,
         natureza: (row[0] || "").trim(),
         numeroProcesso: (row[1] || "").trim(),
-        status: (row[2] || "").trim(),
+        status: normalizeStatus((row[2] || "").trim()),
         distribuicao: parseBrDate(row[3]),
         assunto: (row[4] || "").trim(),
         orgaoJulgador: (row[5] || "").trim()

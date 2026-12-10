@@ -168,3 +168,23 @@ function jsonResponse_(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+/**
+ * Uso único: renomeia na planilha o status antigo "Aguardando redistribuição"
+ * para "Redistribuído". Abra o editor do Apps Script, escolha esta função
+ * no menu e clique em "Executar". A página já mostra o nome novo mesmo antes disso.
+ */
+function renomearStatusRedistribuido() {
+  var sheet = getSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  var col = getHeaders_(sheet).indexOf('Status') + 1;
+  var range = sheet.getRange(2, col, lastRow - 1, 1);
+  var changed = 0;
+  var values = range.getValues().map(function (row) {
+    if (row[0] === 'Aguardando redistribuição') { changed++; return ['Redistribuído']; }
+    return row;
+  });
+  range.setValues(values);
+  return changed;
+}
