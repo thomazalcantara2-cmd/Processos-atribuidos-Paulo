@@ -778,6 +778,7 @@
     .summary-card { border-left: none; border-top: 1px solid #e3e7ea; }
     .summary-card:nth-child(even) { border-left: 1px solid #e3e7ea; }
     .summary-card:nth-child(-n+2) { border-top: none; }
+    .summary-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
   @media (max-width: 640px) {
     header.topbar .subtitle { padding-left: 0; border-left: none; }
@@ -1340,6 +1341,7 @@
       counts[r.status] = (counts[r.status] || 0) + 1;
     });
     var prontas = counts["PRONTA"] || 0;
+    var pautados = counts["Pautado em branco"] || 0;
     var aSerElaborado = counts["A SER ELABORADO"] || 0;
     var paraCorrigir = counts["ENCAMINHADA PARA CORREÇÃO"] || 0;
 
@@ -1364,7 +1366,8 @@
         hint: pct(aSerElaborado) + (maisAntigo ? " · mais antigo: " + formatDate(maisAntigo) : "") },
       { label: "Para correção", num: paraCorrigir, color: STATUS_COLORS["ENCAMINHADA PARA CORREÇÃO"], dot: STATUS_ROW["ENCAMINHADA PARA CORREÇÃO"].mark, tint: STATUS_ROW["ENCAMINHADA PARA CORREÇÃO"].bg,
         hint: pct(paraCorrigir) + (paraCorrigir > 0 ? " · requer atenção" : " · em dia") },
-      { label: "Prontas", num: prontas, color: STATUS_COLORS["PRONTA"], dot: STATUS_ROW["PRONTA"].mark, tint: STATUS_ROW["PRONTA"].bg, hint: pct(prontas) }
+      { label: "Prontas", num: prontas, color: STATUS_COLORS["PRONTA"], dot: STATUS_ROW["PRONTA"].mark, tint: STATUS_ROW["PRONTA"].bg, hint: pct(prontas) },
+      { label: "Pautados em branco", num: pautados, color: STATUS_COLORS["Pautado em branco"], dot: STATUS_ROW["Pautado em branco"].mark, tint: STATUS_ROW["Pautado em branco"].bg, hint: pct(pautados) }
     ];
 
     $("summaryRow").innerHTML = cards.map(function (c) {

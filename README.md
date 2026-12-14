@@ -77,7 +77,7 @@ Para acessar a página de qualquer lugar (não só do computador local), é poss
 - Ordenação por qualquer coluna (botão ↕ ao lado de cada cabeçalho).
 - A linha inteira recebe a cor do status (legenda abaixo da tabela).
 - Natureza, Status e Órgão julgador usam um menu suspenso animado ("Spring Dropdown"), nos filtros do cabeçalho (seleção múltipla), na edição direto na linha e nos formulários (Novo/Editar processo e Editar em massa). Funciona com mouse e teclado (setas, Enter, Esc).
-- Painel de resumo (total, a ser elaborado, para correção, prontas) com percentuais e distribuídos nos últimos 7 dias.
+- Painel de resumo (total, a ser elaborado, para correção, prontas, pautados em branco) com percentuais e distribuídos nos últimos 7 dias.
 - Exportação da lista filtrada em CSV.
 - Importação em massa via CSV (botão "Importar CSV" no topo): cadastra vários processos de uma vez, no mesmo formato gerado pela exportação (colunas Natureza;Nº Processo;Status;Distribuição;Assunto;Órgão julgador, separadas por `;`, datas em `dd/mm/aaaa`). Útil para trazer dados de uma planilha antiga sem digitar processo por processo.
 - Lista de assuntos pré-cadastrada, com opção de acrescentar novos assuntos pelo próprio formulário.
