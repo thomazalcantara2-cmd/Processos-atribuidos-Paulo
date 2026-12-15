@@ -4,7 +4,7 @@ Página em formato de tabela para controle de processos, com os campos:
 
 1. **Natureza** (AI- Liminar, AI- Voto, AI- Despacho, RemNecCiv, ApCiv, ApCiv- despacho, EDs em Ap, ApelRemNec, Competência originária)
 2. **Nº Processo**
-3. **Status** (A SER ELABORADO / ENCAMINHADA PARA CORREÇÃO / PRONTA / Pautado em branco / Redistribuído)
+3. **Status** (A SER ELABORADO / ENCAMINHADA PARA CORREÇÃO / PRONTA / Aptos p/ pauta / Pautado em branco / Redistribuído)
 4. **Distribuição** (data)
 5. **Assunto** (lista pré-definida, com opção de acrescentar novos)
 6. **Órgão julgador** (6ª Turma, Pleno, Órgão Especial, Turma Estendida, 8ª Turma (antiga))
